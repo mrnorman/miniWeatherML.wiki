@@ -8,6 +8,8 @@
 
 ### Code description
 
+#### Using portable C++
+
 The code is written in portable C++ using the Yet Another Kernel Library (YAKL, https://github.com/mrnorman/YAKL). The main code uses a `real` type for all floating point values, which is `typedef`'d to `double`. Also, `miniWeatherML/model/main_header.h` defines a set of YAKL `Array` `typedef`'s for conveniently defining multi dimensional arrays of various types and dimensionalities that are either `const` (i.e. read-only) or non-`const` (i.e. read or write) or in host or GPU device memory.
 
 By default, all arrays are in device memory. All YAKL `Array` objects are contiguous under the hood and, by default, use C-style indexing, meaning row-major ordering with the last index varying the fastest in memory and zero-based indexing. Essentially, if you were to create a naive C multi-dimensional array, `real myarr[dim1][dim2][dim3];`, you would do this in YAKL with `real3d myarr("myarr",dim1,dim2,dim3);`. Also, the naive C-style indexing `myarr[0][1][2]`, would become in YAKL: `myarr(0,1,2)`. For Kokkos users, this is very similar to a Kokkos `View` with the `LayoutRight` template parameter.
@@ -31,7 +33,21 @@ yakl::c::parallel_for( yakl::c::Bounds<3>(nz,ny,nx) ,
 
 In the `Bounds` the left-most is always the slowest varying loop, and the right-most is always the fastest varying. For more information about using YAKL, please see the above github link.
 
+#### The `Coupler` class and `modules`
 
+Below will give more information about the modules, but the `Coupler` class contains all of the data and information about the simulation and its current fluid state. There is a `DataManager` object that manages all model arrays where the user can `register_and_allocate` arrays and `get<type,#dimensions>("array_label")` the arrays. The coupler also contains an `Options` object containing {key,value} pairs defining various options that modules in the model can respond to. The key is always a `std::string`, and the type of the value can vary. For instance, there is nearly always a `coupler.set_option<std::string>( "standalone_input_file" , inFile );` with the YAML input file's `path/filename.yaml` that a module can obtain with `coupler.get_option<std::string>("standalone_input_file")'`. The coupler also houses the number of grid cells in each dimension, the domain sizes in each dimension, and the grid spacing in each dimension. 
+
+The model coupler has a hard-coded fluid state that is comprised of the following 3-D variables:
+* Dry density `"density_dry"`
+* u-velocity (x-direction fluid velocity) `"uvel"`
+* v-velocity (y-direction fluid velocity) `"vvel"`
+* w-velocity (z-direction, vertical, fluid velocity) `"wvel"`
+* Temperature `"temp"`
+* Tracers masses, e.g. `"water_vapor"`, cloud liquid, cloud ice, precipitation, etc.
+
+This always exists in the coupler, and any additional arrays are created via `coupler.dm.register_and_allocate(...)`.
+
+The `miniWeatherML/model/core` code is fairly small (less than 1K lines of code) and documented. Therefore, hopefully between the code itself and the example usage in existing subdirectories of `miniWeatherML/experiments`, it becomes clear how to manipulate the model and the coupler's state.
 
 ### Directory Structure
 
@@ -67,6 +83,26 @@ In the `Bounds` the left-most is always the slowest varying loop, and the right-
 ### Setting up experiments
 
 Users / developers are encouraged to place their experiments in the `experiments` directory. The `experiments/supercell_example` is there as an example of how to set this up with an example driver, `CMakeLists.txt` file, and `inputs` input file directory using YAML formatting for input files. You will almost certainly also need to add a `custom_modules` directory with modules that do custom things for your experiment like generate statistics about the data you want to emulate with a ML model, generate / curate data for your ML model, and deploy a trained ML model.
+
+#### Tips and Tricks
+* Whenever you get data from the coupler, please ensure that it you only plan to read from it that you extract it as a `const` type, e.g., `coupler.dm.get<real const,3>("water_vapor")`. The coupler's `DataManager` object, "`dm`", keeps track of variables that are potentially written to (meaning variables that are extracted as a non-`const` type).
+* If you're wanting to create a surrogate model for a given subroutine, you can identify the arrays that are **written to** by: (1) cleaning all entries of their "dirty bit", (2) running the module, and (3) printing all dirty arrays that were written to. This can help guide you as to what data you should output when creating samples for ML model training. E.g.
+```C++
+coupler.dm.clean_all_entries();
+my_timestepping_module( coupler , dtphys );
+std::vector<std::string> dirty_entries = coupler.dm.get_dirty_entries();
+for (auto &entry : dirty_entries) { std::cout << entry << std::endl; }
+```
+* Use the coupler's cloning function to capture a coupler state before running a module. E.g.,
+```C++
+core::Coupler inputs;
+coupler.clone_into( inputs );
+my_timestepping_module( coupler , dtphys );
+// Now that the module has run, the coupler is the output state of the module
+// We can pass the input and output couplers to a custom module to generate data
+//    for offline ML model training like the API below:
+my_data_generation_module( input , coupler , dtphys , etime );
+```
 
 ### Building an experiment
 
