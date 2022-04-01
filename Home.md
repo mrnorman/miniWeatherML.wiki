@@ -91,7 +91,9 @@ Users / developers are encouraged to place their experiments in the `experiments
 coupler.dm.clean_all_entries();
 my_timestepping_module( coupler , dtphys );
 std::vector<std::string> dirty_entries = coupler.dm.get_dirty_entries();
-for (auto &entry : dirty_entries) { std::cout << entry << std::endl; }
+std::cout << "The following entries have potentially been written to: "
+for (auto &entry : dirty_entries) { std::cout << entry << " , "; }
+std::cout << std::endl;
 ```
 * Use the coupler's cloning function to capture a coupler state before running a module. E.g.,
 ```C++
