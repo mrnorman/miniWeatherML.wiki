@@ -8,7 +8,30 @@
 
 ### Code description
 
-The code is written in portable C++ using the Yet Another Kernel Library (YAKL, https://github.com/mrnorman/YAKL). The main code uses a `real` type for all floating point values, which is `typedef`'d to `double`. Also, `miniWeatherML/model/main_header.h` defines a set of YAKL `Array` `typedef`'s for conveniently defining multi dimensional arrays of various types and dimensionalities that are either `const` (i.e. read-only) or non-`const` (i.e. read or write) or in host or GPU device memory. By default, all arrays are in device memory. All YAKL `Array` objects are contiguous under the hood and, by default, use C-style indexing, meaning row-major ordering with the last index varying the fastest in memory and zero-based indexing.
+The code is written in portable C++ using the Yet Another Kernel Library (YAKL, https://github.com/mrnorman/YAKL). The main code uses a `real` type for all floating point values, which is `typedef`'d to `double`. Also, `miniWeatherML/model/main_header.h` defines a set of YAKL `Array` `typedef`'s for conveniently defining multi dimensional arrays of various types and dimensionalities that are either `const` (i.e. read-only) or non-`const` (i.e. read or write) or in host or GPU device memory.
+
+By default, all arrays are in device memory. All YAKL `Array` objects are contiguous under the hood and, by default, use C-style indexing, meaning row-major ordering with the last index varying the fastest in memory and zero-based indexing. Essentially, if you were to create a naive C multi-dimensional array, `real myarr[dim1][dim2][dim3];`, you would do this in YAKL with `real3d myarr("myarr",dim1,dim2,dim3);`. Also, the naive C-style indexing `myarr[0][1][2]`, would become in YAKL: `myarr(0,1,2)`. For Kokkos users, this is very similar to a Kokkos `View` with the `LayoutRight` template parameter.
+
+To express parallelism for, say, three tightly nested loops, the `parallel_for` function is used as follows (again with great similarities to Kokkos):
+
+```C++
+// for (int k=0; k < nz; k++) {
+//   for (int j=0; j < ny; j++) {
+//     for (int i=0; i < nx; i++) {
+//       loop body...
+//     }
+//   }
+// }
+// The above loop, when parallelized, will become:
+yakl::c::parallel_for( yakl::c::Bounds<3>(nz,ny,nx) ,
+                       YAKL_LAMBDA (int k, int j, int i) {
+  // loop body...
+});
+```
+
+In the `Bounds` the left-most is always the slowest varying loop, and the right-most is always the fastest varying. For more information about using YAKL, please see the above github link.
+
+
 
 ### Directory Structure
 
