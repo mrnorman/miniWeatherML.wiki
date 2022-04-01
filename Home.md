@@ -43,4 +43,15 @@ The code is written in portable C++ using the Yet Another Kernel Library (YAKL, 
 
 ### Setting up experiments
 
-Users / developers are encouraged to place their experiments in the `experiments` directory. The `experiments/supercell_example` is there  
+Users / developers are encouraged to place their experiments in the `experiments` directory. The `experiments/supercell_example` is there as an example of how to set this up with an example driver, `CMakeLists.txt` file, and `inputs` input file directory using YAML formatting for input files. You will almost certainly also need to add a `custom_modules` directory with modules that do custom things for your experiment like generate statistics about the data you want to emulate with a ML model, generate / curate data for your ML model, and deploy a trained ML model.
+
+### Building an experiment
+
+To build and run an experiment:
+
+* `cd miniWeatherML/build`
+* `source machines/[machine_name]/[machine_environment_file].sh`
+* `./cmakescript ../experiments/my_experiment_name`
+* make -j [#tasks]
+* `./driver_name ./inputs/desired_input_file.yaml`
+
