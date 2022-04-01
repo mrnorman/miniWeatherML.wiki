@@ -35,6 +35,8 @@ In the `Bounds` the left-most is always the slowest varying loop, and the right-
 
 #### The `Coupler` class and `modules`
 
+miniWeatherML's heart is composed of the `Coupler` class that stores the model state and the various "modules" that modify the model's state. The most important modules for weather-like flow that need to be a part of every experiment are the dynamics and microphysics modules.
+
 Below will give more information about the modules, but the `Coupler` class contains all of the data and information about the simulation and its current fluid state. There is a `DataManager` object that manages all model arrays where the user can `register_and_allocate` arrays and `get<type,#dimensions>("array_label")` the arrays. The coupler also contains an `Options` object containing {key,value} pairs defining various options that modules in the model can respond to. The key is always a `std::string`, and the type of the value can vary. For instance, there is nearly always a `coupler.set_option<std::string>( "standalone_input_file" , inFile );` with the YAML input file's `path/filename.yaml` that a module can obtain with `coupler.get_option<std::string>("standalone_input_file")'`. The coupler also houses the number of grid cells in each dimension, the domain sizes in each dimension, and the grid spacing in each dimension. 
 
 The model coupler has a hard-coded fluid state that is comprised of the following 3-D variables:
@@ -66,13 +68,9 @@ The `miniWeatherML/model/core` code is fairly small (less than 1K lines of code)
   - This contains a `CMakeLists.txt` file that encapsulates all of the common model infrastructure and modules into the `model` library. Thus, when creating a new experiment, the experiment folder's `CMakeLists.txt` only needs to `add_subdirectory(../../model model)` and link to that library to get everything in the miniWeatherML common model infrastructure.
   - `model/core`
     * This holds the core infrastructure of miniWeatherML, which is mostly encapsulated in the `core::Coupler` class, which holds all of the model's data and options at any given time, and the `core::MultiField` class, which allows the user / developer to aggregate multiple arrays of the same type and rank into a single aggregated array.
-  - `model/dynamics`
-    * This holds the solver for the moist Euler equations for stratified non-hydrostatic flow. This class, `Dycore.h`, integrates the Euler equations and transport tracer species used by the physics packages
-    * As far as miniWeatherML is concerned, the `Dycore` class is just a class that has an initialization module function, a time stepping module function, and a finalization module function (more on this later).
-  - `model/physics`
-    * This holds the physics packages such as microphysics, sub-grid-scale dynamics, and others. These and the `Dycore` are all treated as miniWeatherML modules.
   - `model/modules`
     * This holds miscellaneous classes and functions that alter the coupler's state in various ways to enforce different behavior and physics.
+    * The dynamics and microphysics modules, which form the core of miniWeatherML's physics, exist in this directory.
     * These should only include modules likely to be used by multiple experiments. Experiment-specific modules should go in the `custom_modules` subdirectory of the experiment directory.
     * There are only three types of modules that should be defined in this folder:
       - "Initialization modules" that take only the coupler state as a parameter: e.g., `my_module_init( core::Coupler &coupler ) { ... }` and are only called at model initialization
