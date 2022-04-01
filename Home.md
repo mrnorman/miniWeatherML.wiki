@@ -113,4 +113,5 @@ To build and run an experiment:
 * `./cmakescript ../experiments/my_experiment_name`
 * `make -j [#tasks]`
 * `./driver_name ./inputs/desired_input_file.yaml`
+* After you're done, if you want to tidy up some, use `./cmakeclean.sh`. It may not get everything, but it'll erase most things.
 
