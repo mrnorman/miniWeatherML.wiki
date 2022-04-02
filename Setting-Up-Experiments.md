@@ -1,5 +1,3 @@
-## Setting up experiments
-
 Users / developers are encouraged to place their experiments in the `experiments` directory. The `experiments/supercell_example` is there as an example of how to set this up with an example driver, `CMakeLists.txt` file, and `inputs` input file directory using YAML formatting for input files. You will almost certainly also need to add a `custom_modules` directory with modules that do custom things for your experiment like generate statistics about the data you want to emulate with a ML model, generate / curate data for your ML model, and deploy a trained ML model.
 
 ### Tips and Tricks
