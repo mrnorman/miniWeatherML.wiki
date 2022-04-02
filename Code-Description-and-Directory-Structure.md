@@ -1,6 +1,6 @@
-### Code description
+## Code description
 
-#### Using portable C++
+### Using portable C++
 
 The code is written in portable C++ using the Yet Another Kernel Library (YAKL, https://github.com/mrnorman/YAKL). The main code uses a `real` type for all floating point values, which is `typedef`'d to `double`. Also, `miniWeatherML/model/main_header.h` defines a set of YAKL `Array` `typedef`'s for conveniently defining multi dimensional arrays of various types and dimensionalities that are either `const` (i.e. read-only) or non-`const` (i.e. read or write) or in host or GPU device memory.
 
@@ -25,7 +25,7 @@ yakl::c::parallel_for( yakl::c::Bounds<3>(nz,ny,nx) ,
 
 In the `Bounds` the left-most is always the slowest varying loop, and the right-most is always the fastest varying. For more information about using YAKL, please see the above github link.
 
-#### The `Coupler` class and `modules`
+### The `Coupler` class and `modules`
 
 miniWeatherML's heart is composed of the `Coupler` class that stores the model state and the various "modules" that modify the model's state. The most important modules for weather-like flow that need to be a part of every experiment are the dynamics and microphysics modules.
 
@@ -45,7 +45,7 @@ This always exists in the coupler, and any additional arrays are created via `co
 
 The `miniWeatherML/model/core` code is fairly small (less than 1K lines of code) and documented. Therefore, hopefully between the code itself and the example usage in existing subdirectories of `miniWeatherML/experiments`, it becomes clear how to manipulate the model and the coupler's state.
 
-### Directory Structure
+## Directory Structure
 
 * `build`
   - The code is built from the `build` directory, which contains a couple of build and cleaning scripts as well as a `machines` directory, which contains environment files sourced before building (to determine, e.g., whether to run the code on the CPU or GPU or what flags to use).
