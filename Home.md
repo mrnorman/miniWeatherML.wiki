@@ -1,8 +1,8 @@
 ## miniWeatherML
 
-`miniWeatherML` is a playground for learning and developing Machine Learning (ML) surrogate models. It is realistic enough to be challenging and small enough for rapid prototyping in:
+`miniWeatherML` is a playground for learning and developing Machine Learning (ML) surrogate models and workflows. It is based on weather-like flows such as [supercells](https://en.wikipedia.org/wiki/Supercell) that are realistic enough to be challenging and small enough for rapid prototyping in:
 * Data generation and curation
-* Machine Learning model training
+* ML model training
 * ML model deployment and analysis
 * End-to-end workflows
 
