@@ -37,7 +37,7 @@ In the `Bounds` the left-most is always the slowest varying loop, and the right-
 
 miniWeatherML's heart is composed of the `Coupler` class that stores the model state and the various "modules" that modify the model's state. The most important modules for weather-like flow that need to be a part of every experiment are the dynamics and microphysics modules.
 
-Below will give more information about the modules, but the `Coupler` class contains all of the data and information about the simulation and its current fluid state. There is a `DataManager` object that manages all model arrays where the user can `register_and_allocate` arrays and `get<type,#dimensions>("array_label")` the arrays. The coupler also contains an `Options` object containing {key,value} pairs defining various options that modules in the model can respond to. The key is always a `std::string`, and the type of the value can vary. For instance, there is nearly always a `coupler.set_option<std::string>( "standalone_input_file" , inFile );` with the YAML input file's `path/filename.yaml` that a module can obtain with `coupler.get_option<std::string>("standalone_input_file")'`. The coupler also houses the number of grid cells in each dimension, the domain sizes in each dimension, and the grid spacing in each dimension. 
+Below will give more information about the modules, but the `Coupler` class contains all of the data and information about the simulation and its current fluid state. There is a `DataManager` object that manages all model arrays where the user can `register_and_allocate` arrays and `get<type,#dimensions>("array_label")` the arrays. The coupler also contains an `Options` object containing {key,value} pairs defining various options that modules in the model can respond to. The key is always a `std::string`, and the type of the value can vary. For instance, there is nearly always a `coupler.set_option<std::string>( "standalone_input_file" , inFile );` with the YAML input file's `path/filename.yaml` that a module can obtain with `coupler.get_option<std::string>("standalone_input_file");`. The coupler also houses the number of grid cells in each dimension, the domain sizes in each dimension, and the grid spacing in each dimension. 
 
 The model coupler has a hard-coded fluid state that is comprised of the following 3-D variables:
 * Dry density `"density_dry"`
@@ -46,6 +46,8 @@ The model coupler has a hard-coded fluid state that is comprised of the followin
 * w-velocity (z-direction, vertical, fluid velocity) `"wvel"`
 * Temperature `"temp"`
 * Tracers masses, e.g. `"water_vapor"`, cloud liquid, cloud ice, precipitation, etc.
+
+The coupler's fluid state is assumed to represent integrated averages over 3-D cell domains, corresponding to the [Finite-Volume](https://en.wikipedia.org/wiki/Finite_volume_method) M.O. 
 
 This always exists in the coupler, and any additional arrays are created via `coupler.dm.register_and_allocate(...)`.
 
