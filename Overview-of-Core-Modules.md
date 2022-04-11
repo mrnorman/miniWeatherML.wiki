@@ -1,3 +1,5 @@
+Again, a "module" has a very loose definition. It accepts the model's coupler state and performs any abritrary work using the model state. It could be File I/O, read-only generation of statistics of the model state, or alteration of the model to represent a physical (or non-physical) process.
+
 * `dynamics_euler_stratified_wenofv.h`
   - This module performs the "dynamics" of the miniWeatherML model, which are arguably the very core of the fluid algorithm.
   - This module integrates the inviscid [Euler](https://en.wikipedia.org/wiki/Euler_equations_(fluid_dynamics)) equations in a stratified, [non-hydrostatic](https://glossary.ametsoc.org/wiki/Nonhydrostatic_model), [fully compressible](https://en.wikipedia.org/wiki/Compressible_flow) context.
