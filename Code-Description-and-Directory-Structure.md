@@ -43,7 +43,7 @@ The coupler's fluid state is assumed to represent integrated averages over 3-D c
 
 This always exists in the coupler, and any additional arrays are created via `coupler.get_data_manager_readwrite().register_and_allocate<real>(...)`.
 
-The `miniWeatherML/model/core` code is fairly small (less than 1K lines of code) and documented. Therefore, hopefully between the code itself and the example usage in existing subdirectories of `miniWeatherML/experiments`, it becomes clear how to manipulate the model and the coupler's state.
+The `miniWeatherML/model/core` code is fairly small (less than 1K lines of code) and documented. Therefore, hopefully between the code itself and the example usage in existing subdirectories of `miniWeatherML/experiments`, it becomes clear how to manipulate the model and the coupler's state and how to piece together your own model.
 
 ## Directory Structure
 
