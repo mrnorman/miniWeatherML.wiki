@@ -1,7 +1,7 @@
 Again, a "module" has a very loose definition. It accepts the model's coupler state and performs any abritrary work using the model state. It could be File I/O, read-only generation of statistics of the model state, or alteration of the model to represent a physical (or non-physical) process.
 
 * `dynamics_euler_stratified_wenofv.h`
-  - This module performs the "dynamics" of the miniWeatherML model, which are arguably the very core of the fluid algorithm.
+  - This module performs the "dynamics" of the miniWeatherML model, which are arguably the core of the overall model.
   - This module integrates the inviscid [Euler](https://en.wikipedia.org/wiki/Euler_equations_(fluid_dynamics)) equations in a stratified, [non-hydrostatic](https://glossary.ametsoc.org/wiki/Nonhydrostatic_model), [fully compressible](https://en.wikipedia.org/wiki/Compressible_flow) context.
   - For simplification, the [co-located ("A-grid")](https://www.cfd-online.com/Wiki/Collocated_grid) Cartesian parallelpiped grid has uniform grid spacing in all dimensions with no terrain.
   - Time-explicit [3rd-order-accurate Strong Stability Preserving Runge-Kutta (SSPRK)](https://en.wikipedia.org/wiki/List_of_Runge%E2%80%93Kutta_methods#Third-order_Strong_Stability_Preserving_Runge-Kutta_(SSPRK3)) time stepping is used.
