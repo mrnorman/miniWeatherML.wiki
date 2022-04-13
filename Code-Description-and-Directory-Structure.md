@@ -41,7 +41,7 @@ The model coupler has a hard-coded fluid state that is comprised of the followin
 
 The coupler's fluid state is assumed to represent integrated averages over 3-D cell domains, corresponding to the [Finite-Volume](https://en.wikipedia.org/wiki/Finite_volume_method) M.O. 
 
-This always exists in the coupler, and any additional arrays are created via `coupler.dm.register_and_allocate(...)`.
+This always exists in the coupler, and any additional arrays are created via `coupler.get_data_manager_readwrite().register_and_allocate<real>(...)`.
 
 The `miniWeatherML/model/core` code is fairly small (less than 1K lines of code) and documented. Therefore, hopefully between the code itself and the example usage in existing subdirectories of `miniWeatherML/experiments`, it becomes clear how to manipulate the model and the coupler's state.
 
