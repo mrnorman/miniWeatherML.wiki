@@ -13,6 +13,23 @@ make -j8
 [mpirun_command_and_arguments] ./driver ./inputs/input_euler3d.yaml
 ```
 
+Instead of running the MPI command directly, you'll often want to submit a job batch script instead. You'll want to `cd` into the `/path/to/miniWeather/build` directory, then source your machine file, and then run the MPI run command. And example Summit batch script is below:
+
+```bash
+#!/bin/bash
+#BSUB -P stf006
+#BSUB -W 0:10
+#BSUB -nnodes 32
+#BSUB -q debug
+#BSUB -J miniWeatherML
+#BSUB -o miniWeatherML.%J
+#BSUB -e miniWeatherML.%J
+
+cd /gpfs/alpine/proj-shared/[PROJ_ID]/$USER/miniWeatherML/build
+source machines/summit/summit_gpu.env
+
+jsrun -r 6 -n 192 -a 1 -c 1 -g 1 ./driver ./inputs/input_euler3d.yaml
+```
 
 ## Requirements
 miniWeatherML requires the following packages / libraries aside from the compilers you need for CPU or GPU simulation:
