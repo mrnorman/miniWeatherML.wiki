@@ -1,0 +1,1 @@
+The community benchmark exists to use miniWeatherML as a 3-D cloud model performance comparison between machines. 
