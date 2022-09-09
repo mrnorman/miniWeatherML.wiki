@@ -29,7 +29,7 @@ nodes=16
 mydir=job_$nodes
 ntasks=`echo "6*$nodes" | bc`
 
-cd /gpfs/alpine/proj-shared/stf006/imn/miniWeatherML/build
+cd /gpfs/alpine/proj-shared/[PROJ_ID]/$USER/miniWeatherML/build
 source machines/summit/summit_gpu.env
 
 echo "Nodes: $nodes"
