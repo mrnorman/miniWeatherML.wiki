@@ -19,16 +19,29 @@ Instead of running the MPI command directly, you'll often want to submit a job b
 #!/bin/bash
 #BSUB -P stf006
 #BSUB -W 0:10
-#BSUB -nnodes 32
-#BSUB -q debug
+#BSUB -nnodes 16
+#BSUB -q batch
 #BSUB -J miniWeatherML
 #BSUB -o miniWeatherML.%J
 #BSUB -e miniWeatherML.%J
 
-cd /gpfs/alpine/proj-shared/[PROJ_ID]/$USER/miniWeatherML/build
+nodes=16
+mydir=job_$nodes
+ntasks=`echo "6*$nodes" | bc`
+
+cd /gpfs/alpine/proj-shared/stf006/imn/miniWeatherML/build
 source machines/summit/summit_gpu.env
 
-jsrun -r 6 -n 192 -a 1 -c 1 -g 1 ./driver ./inputs/input_euler3d.yaml
+echo "Nodes: $nodes"
+echo "Tasks: $ntasks"
+echo "Dir:   `pwd`/$mydir"
+
+mkdir -p $mydir
+cp ./driver $mydir
+cp ./inputs/input_euler3d.yaml $mydir
+cd $mydir
+
+jsrun -r 6 -n $ntasks -a 1 -c 1 -g 1 ./driver ./input_euler3d.yaml 2>&1 | tee job_output.txt
 ```
 
 ## Requirements
